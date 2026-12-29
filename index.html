@@ -94,7 +94,7 @@
         <select id="sort">
           <option value="az">A → Z</option>
           <option value="quick">Quickest first</option>
-          <option value="new">Newest added</option>
+          <option value="new">Newest saved</option>
         </select>
       </div>
     </div>
@@ -128,6 +128,7 @@
     <span class="sheet-emoji" id="rEmoji"></span>
     <p class="eyebrow" id="rCrumb"></p>
     <h2 id="rTitle"></h2>
+    <p class="by" id="rBy" hidden></p>
     <ul class="meta" id="rMeta"></ul>
     <div class="sheet-actions">
       <button class="btn btn-light" id="rFav">♡ Save</button>
@@ -141,10 +142,22 @@
       <h3 id="ingH">Ingredients <span id="ingCount"></span></h3>
       <ul id="rIng" class="ing-list"></ul>
       <p class="hint">Tick things off as you gather them.</p>
+      <button class="btn btn-solid edit-btn" id="rEdit">✎ Add or fix ingredients</button>
+      <div id="editBox" class="edit-box" hidden>
+        <label>Ingredients <small>(one per line)</small><textarea id="eIng" rows="8"></textarea></label>
+        <label>Method <small>(one step per line)</small><textarea id="eSteps" rows="6"></textarea></label>
+        <div class="edit-actions"><button class="btn btn-solid" id="eSave">Save</button><button class="btn btn-ghost" id="eCancel">Cancel</button></div>
+        <p class="hint">Saved on this device only.</p>
+      </div>
     </section>
     <section class="method" aria-labelledby="metH">
       <h3 id="metH">Method</h3>
       <ol id="rSteps" class="steps"></ol>
+    </section>
+    <section class="caption" id="rNotes" hidden>
+      <h3>From the caption</h3>
+      <p id="rNotesText"></p>
+      <a class="btn btn-solid btn-lg" id="rWatch" target="_blank" rel="noopener">▶ Watch the full video</a>
     </section>
   </div>
 </dialog>

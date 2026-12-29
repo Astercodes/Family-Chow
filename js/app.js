@@ -19,18 +19,23 @@
   const state = { all: [], col: 'all', cat: 'All', q: '', sort: 'az', favOnly: false, shown: PAGE, current: null };
   let user = store.get('fc_user', []);
   const favs = new Set(store.get('fc_favs', []));
+  const edits = store.get('fc_edits', {});
 
   /* ------------------------------------------------------------ data */
   const minutes = t => {
     const m = String(t || '').match(/([\d.]+)\s*(min|hr|h)/i);
     return m ? parseFloat(m[1]) * (/^m/i.test(m[2]) ? 1 : 60) : 99999;
   };
-  const normalize = (r, i) => ({
-    id: r.id || 'x' + i, title: r.title || 'Untitled', col: COLS[r.col] ? r.col : 'dishes',
-    cat: r.cat || 'More', cuisine: r.cuisine || '', time: r.time || '', serves: r.serves || 0,
-    emoji: r.emoji || '', ing: r.ing || [], steps: r.steps || [], src: r.src || '', _i: i,
-    _s: (r.title + ' ' + r.cat + ' ' + r.cuisine + ' ' + (r.ing || []).join(' ')).toLowerCase(),
-  });
+  const normalize = (r, i) => {
+    const e = edits[r.id] || {};
+    const ing = e.ing || r.ing || [], steps = e.steps || r.steps || [];
+    return {
+      id: r.id || 'x' + i, title: r.title || 'Untitled', col: COLS[r.col] ? r.col : 'dishes',
+      cat: r.cat || 'More', cuisine: r.cuisine || '', time: r.time || '', serves: r.serves || 0,
+      emoji: r.emoji || '', ing, steps, src: r.src || '', by: r.by || '', u: r.u || '', notes: r.notes || '', _i: i,
+      _s: (r.title + ' ' + r.cat + ' ' + (r.cuisine || '') + ' ' + (r.by || '') + ' ' + ing.join(' ') + ' ' + (r.notes || '')).toLowerCase(),
+    };
+  };
   const rebuild = base => {
     state.all = [...base, ...user].map(normalize);
     state.base = base;
@@ -75,7 +80,7 @@
   }
 
   function cardHTML(r, i) {
-    const meta = [r.time && '⏱ ' + esc(r.time), r.cuisine && esc(r.cuisine), r.ing.length && r.ing.length + ' ingredients'].filter(Boolean);
+    const meta = [r.time && '⏱ ' + esc(r.time), r.ing.length ? '🧺 ' + r.ing.length + ' ingredients' : (r.src ? '▶ Video recipe' : ''), r.by && 'by ' + esc(r.by)].filter(Boolean);
     return `<article class="card" style="animation-delay:${Math.min(i % PAGE, 12) * 35}ms">
       <div class="card-art art-${artOf(r)}" data-cat="${esc(r.cat)}">
         <span class="card-emoji" aria-hidden="true">${emojiOf(r)}</span>
@@ -114,7 +119,8 @@
   }
 
   function renderRibbon() {
-    const cats = [...new Set(state.all.map(r => r.cat))].slice(0, 24);
+    const n = {}; state.all.forEach(r => n[r.cat] = (n[r.cat] || 0) + 1);
+    const cats = Object.keys(n).sort((a, b) => n[b] - n[a]).slice(0, 24);
     const html = cats.map(c => `<span>${esc(c)}</span>`).join('');
     $('#ribbon').innerHTML = html + html;
   }
@@ -152,11 +158,20 @@
     const src = $('#rSrc');
     src.hidden = !r.src; if (r.src) src.href = r.src;
     $('#ingH').firstChild.textContent = r.col === 'hacks' ? 'What you need ' : 'Ingredients ';
-    $('#ingCount').textContent = r.ing.length;
+    $('#ingCount').textContent = r.ing.length; $('#ingCount').hidden = !r.ing.length;
+    $('#rCopy').hidden = !r.ing.length; $('#rTitle').classList.toggle('long', r.title.length > 42);
     $('#rIng').innerHTML = r.ing.map(i => `<li><label><input type="checkbox"><span>${esc(i)}</span></label></li>`).join('')
-      || '<li class="hint">No ingredients added yet.</li>';
-    $('#rSteps').innerHTML = r.steps.map(s => `<li>${esc(s)}</li>`).join('')
-      || '<li>No method written yet — open the original video for the full walkthrough.</li>';
+      || `<li class="empty-note">The creator didn’t list ingredients in the caption — they’re shown in the video. ${r.src ? 'Watch it, then add them below.' : ''}</li>`;
+    $('#rSteps').innerHTML = r.steps.map(s => `<li>${esc(s)}</li>`).join('');
+    $('#metH').hidden = !r.steps.length; $('#rSteps').hidden = !r.steps.length;
+    const by = $('#rBy');
+    by.hidden = !r.by && !r.u;
+    by.innerHTML = r.u ? `Recipe by <a href="https://www.instagram.com/${encodeURIComponent(r.u)}/" target="_blank" rel="noopener">${esc(r.by || '@' + r.u)}</a> <span>@${esc(r.u)}</span>` : `Recipe by ${esc(r.by)}`;
+    const notes = $('#rNotes');
+    notes.hidden = !r.notes;
+    $('#rNotesText').textContent = r.notes;
+    const w = $('#rWatch'); w.hidden = !r.src; if (r.src) w.href = r.src;
+    $('#editBox').hidden = true; $('#rEdit').hidden = false;
     syncFavBtn();
     sheet.scrollTop = 0;
     if (!sheet.open) sheet.showModal();
@@ -224,8 +239,24 @@
   });
   $('#rFav').addEventListener('click', () => toggleFav(state.current.id));
   $('#rCopy').addEventListener('click', async () => {
-    const r = state.current, text = `${r.title}\n\n` + r.ing.map(i => '• ' + i).join('\n');
+    const r = state.current; if (!r.ing.length) return toast('No ingredients to copy yet');
+    const text = `${r.title}\n\n` + r.ing.map(i => '• ' + i).join('\n');
     try { await navigator.clipboard.writeText(text); toast('Ingredients copied ✓'); } catch { toast('Copy not available here'); }
+  });
+
+  /* add your own ingredients / method to any saved video */
+  $('#rEdit').addEventListener('click', () => {
+    const r = state.current;
+    $('#eIng').value = r.ing.join('\n'); $('#eSteps').value = r.steps.join('\n');
+    $('#editBox').hidden = false; $('#rEdit').hidden = true; $('#eIng').focus();
+  });
+  $('#eCancel').addEventListener('click', () => { $('#editBox').hidden = true; $('#rEdit').hidden = false; });
+  $('#eSave').addEventListener('click', () => {
+    const r = state.current, lines = s => s.split('\n').map(x => x.trim()).filter(Boolean);
+    edits[r.id] = { ing: lines($('#eIng').value), steps: lines($('#eSteps').value) };
+    store.set('fc_edits', edits);
+    const id = r.id; rebuild(state.base); renderGrid();
+    openRecipe(id, true); toast('Saved ✓');
   });
 
   /* add recipe + import/export */
