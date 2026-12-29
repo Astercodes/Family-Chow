@@ -68,7 +68,6 @@
     $('#tabs').innerHTML = tabs.map(([k, l]) =>
       `<button role="tab" data-col="${k}" aria-selected="${state.col === k}">${l}<small>${(counts[k] || 0).toLocaleString()}</small></button>`).join('');
     $$('[data-count]').forEach(el => el.dataset.target = counts[el.dataset.count] || 0);
-    $$('[data-total]').forEach(el => el.textContent = counts.all.toLocaleString());
   }
 
   function renderChips() {
@@ -264,8 +263,9 @@
   });
 
   /* ------------------------------------------------------------ boot */
-  fetch('data/recipes.json').then(r => r.json()).then(base => {
-    rebuild(base); renderQuick(); renderRibbon(); refresh(); countUp();
+  FC.loadLibrary().then(({ items, isSample }) => {
+    rebuild(items); renderQuick(); renderRibbon(); refresh(); countUp();
+    $('#sampleNote').classList.toggle('hidden', !isSample);
     const m = location.hash.match(/^#\/r\/(.+)$/);
     if (m) openRecipe(decodeURIComponent(m[1]), true);
   }).catch(() => { $('#status').textContent = 'Could not load recipes. Please refresh.'; });

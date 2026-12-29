@@ -24,6 +24,7 @@
     <a href="#explore" data-jump="hacks">Hacks</a>
   </nav>
   <div class="nav-actions">
+    <a class="btn btn-solid" href="vault/">My vault</a>
     <button class="btn btn-ghost" id="favToggle" aria-pressed="false" title="Show favourites">♥ <span id="favCount">0</span></button>
   </div>
 </header>
@@ -91,7 +92,7 @@
     </div>
     <div class="story-body rv">
       <p>Every great dinner starts with a video you saved at midnight and never saw again. Thousands of them pile up: the jollof that looked perfect, the cake you swore you would bake, the one trick that finally fixes your rice.</p>
-      <p><b>Family Chow gives them a home.</b> <span data-total>Every</span> saved cooking video, sorted by dish, searchable by the ingredient already in your fridge, and one tap from the recipe, the ingredient list and the original video.</p>
+      <p><b>Family Chow gives them a home.</b> Every saved cooking video, sorted by dish, searchable by the ingredient already in your fridge, and one tap from the recipe, the ingredient list and the original video.</p>
       <p>One kitchen. Everything you have ever wanted to cook, finally in one place.</p>
     </div>
   </section>
@@ -130,6 +131,22 @@
     </div>
   </section>
 
+  <!-- YOUR OWN VAULT -->
+  <section class="mine">
+    <div class="mine-copy rv">
+      <p class="eyebrow">Make it yours</p>
+      <h2>Bring your own saves.</h2>
+      <p>The recipes above are samples. Family Chow is built so that <b>anyone</b> can turn their own saved Instagram videos into a vault like this one, in about five minutes.</p>
+      <ul>
+        <li><b>1.</b> Download your “Saved” data from Instagram (HTML format).</li>
+        <li><b>2.</b> Drop the two files into your vault and choose which collections are food.</li>
+        <li><b>3.</b> Browse, search and cook from your own library.</li>
+      </ul>
+      <p class="fine">Your files are read in your browser and never uploaded. Your vault stays on your device.</p>
+      <a class="btn btn-light btn-lg" href="vault/">Open my vault →</a>
+    </div>
+  </section>
+
   <!-- EXPLORER -->
   <section class="explore" id="explore">
     <div class="explore-head">
@@ -145,6 +162,7 @@
       </div>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Category filters"></div>
+    <p class="banner hidden" id="sampleNote">You are browsing <b>sample recipes</b>. <a href="vault/">Open your vault</a> to import your own Instagram saves.</p>
     <p class="status" id="status" aria-live="polite"></p>
     <div class="grid" id="grid"></div>
     <div class="more"><button class="btn btn-solid btn-lg" id="moreBtn" hidden>Show more</button></div>
@@ -203,6 +221,7 @@
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/store.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

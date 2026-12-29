@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>My Vault — Family Chow</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="vault.css">
+</head>
+<body class="admin">
+
+<!-- SIGN-IN SCREEN (no real authentication yet: guests walk straight in) -->
+<section class="gate" id="gate">
+  <div class="gate-card">
+    <a class="logo" href="../"><span class="logo-mark">🍲</span><span>FAMILY<b>CHOW</b></span></a>
+    <h1>Welcome to <em>your vault</em></h1>
+    <p>This is where your own saved recipes live: import them from Instagram, fix ingredients and keep everything in one place.</p>
+    <div class="gate-actions">
+      <button class="btn btn-solid btn-lg" id="guest">Continue as guest →</button>
+      <button class="btn btn-ghost btn-lg" disabled>Sign in with email — coming soon</button>
+    </div>
+    <small>Accounts are not switched on yet, so there is nothing to sign in to. Your vault is kept privately in this browser, and your files are never uploaded.</small>
+  </div>
+</section>
+
+<!-- PORTAL -->
+<div id="portal" class="hidden">
+  <header class="a-bar">
+    <a class="logo" href="../"><span class="logo-mark">🍲</span><span>FAMILY<b>CHOW</b> <em>my vault</em></span></a>
+    <div class="a-actions">
+      <a class="btn btn-solid" href="../#explore">Open my recipes ↗</a>
+      <a class="btn btn-ghost" href="../">Home</a>
+    </div>
+  </header>
+
+  <main class="a-main">
+    <div id="sampleBanner" class="banner hidden">You are looking at the sample recipes. Import your own Instagram saves in the <b>Import</b> tab to fill your vault.</div>
+    <section class="a-stats" id="stats"></section>
+
+    <div class="tabs-bar" role="tablist">
+      <button role="tab" data-tab="import" aria-selected="true">1 · Import my saves</button>
+      <button role="tab" data-tab="manage" aria-selected="false">2 · My recipes</button>
+      <button role="tab" data-tab="backup" aria-selected="false">3 · Backup &amp; privacy</button>
+    </div>
+
+    <!-- IMPORT -->
+    <section id="tab-import">
+      <div class="panel">
+        <h2>Get your Instagram data</h2>
+        <ol>
+          <li>In Instagram: <b>Settings → Accounts Center → Your information and permissions → Download your information</b>.</li>
+          <li>Choose <b>Some of your information → Your Instagram activity → Saved</b>.</li>
+          <li>Pick the <b>HTML</b> format, request the download and wait for Instagram’s email.</li>
+          <li>Unzip it. You need two files: <b>saved_posts.html</b> and <b>saved_collections.html</b>.</li>
+        </ol>
+        <p><b>Your files are read inside this page and never uploaded.</b> Only the collections you choose below are kept.</p>
+      </div>
+
+      <div class="panel" id="stepFiles">
+        <h2>Add your two files</h2>
+        <label class="drop" id="drop">
+          <span>📂 Drop saved_posts.html and saved_collections.html here</span>
+          <small>or click to choose both files</small>
+          <input type="file" id="files" accept=".html,text/html" multiple hidden>
+        </label>
+        <p class="status" id="fileStatus"></p>
+      </div>
+
+      <div class="panel hidden" id="stepMap">
+        <h2>Which collections are food?</h2>
+        <p id="mapIntro"></p>
+        <input id="mapSearch" type="search" placeholder="Search your collections…" style="width:100%;padding:12px 16px;border-radius:99px;border:2px solid var(--royal);margin-top:10px">
+        <div class="map-wrap"><table class="map" id="map"></table></div>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="merge" checked> Add to what is already in my vault (skip duplicates)</label>
+        <div class="row-actions"><button class="btn btn-solid btn-lg" id="doImport">Import selected collections</button><button class="btn btn-ghost" id="cancelImport">Start over</button></div>
+        <p class="status" id="importStatus"></p>
+      </div>
+    </section>
+
+    <!-- MANAGE -->
+    <section id="tab-manage" class="hidden">
+      <div class="a-layout">
+        <section class="a-list">
+          <div class="a-filters">
+            <input id="q" type="search" placeholder="Search my recipes…">
+            <select id="fcol"><option value="">All collections</option><option value="dishes">Dishes</option><option value="hacks">Kitchen Hacks</option><option value="pastries">Pastries</option><option value="drinks">Drinks</option></select>
+            <select id="fstate"><option value="">Everything</option><option value="missing">Needs ingredients</option><option value="done">Has ingredients</option></select>
+            <button class="btn btn-solid" id="addNew">+ Add recipe</button>
+          </div>
+          <p class="status" id="count"></p>
+          <ul id="rows" class="a-rows"></ul>
+          <div class="more"><button class="btn btn-solid" id="more" hidden>Show more</button></div>
+        </section>
+        <form class="a-editor" id="editor" hidden>
+          <div class="a-editor-head"><h2 id="eHead">Edit recipe</h2><button type="button" class="close dark" id="eClose" aria-label="Close editor">✕</button></div>
+          <a id="eWatch" class="btn btn-solid" target="_blank" rel="noopener" hidden>▶ Open the video</a>
+          <label>Name<input name="title" required></label>
+          <div class="two">
+            <label>Collection<select name="col"><option value="dishes">Dishes</option><option value="hacks">Kitchen Hacks</option><option value="pastries">Pastries</option><option value="drinks">Drinks</option></select></label>
+            <label>Category<input name="cat" list="cats" required><datalist id="cats"></datalist></label>
+          </div>
+          <label>Instagram link<input name="src" type="url" placeholder="https://www.instagram.com/reel/…"></label>
+          <label>Ingredients <small>(one per line)</small><textarea name="ing" rows="9"></textarea></label>
+          <label>Method <small>(one step per line)</small><textarea name="steps" rows="7"></textarea></label>
+          <details id="cap"><summary>Creator's caption</summary><p id="capText"></p></details>
+          <div class="two"><button class="btn btn-solid btn-lg" type="submit">Save</button><button class="btn btn-ghost" type="button" id="eDelete">Delete recipe</button></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- BACKUP -->
+    <section id="tab-backup" class="hidden">
+      <div class="panel">
+        <h2>Backup</h2>
+        <p>Your vault is stored in this browser only. Download a backup so you can move it to another device or restore it later.</p>
+        <div class="row-actions">
+          <button class="btn btn-solid" id="exportAll">⬇ Download my vault</button>
+          <label class="btn btn-ghost">Restore from backup<input type="file" id="restoreFile" accept="application/json" hidden></label>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Privacy</h2>
+        <p>Your Instagram files are read in this page and never sent anywhere. Only the collections you chose are kept, and only in this browser. Removing your vault clears it completely.</p>
+        <div class="row-actions"><button class="btn btn-ghost danger" id="wipe">Delete my vault from this browser</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../js/rules.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/importer.js"></script>
+<script src="vault.js"></script>
+</body>
+</html>

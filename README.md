@@ -1,23 +1,29 @@
 # Family Chow 🍲
 
-A bold, bright recipe vault for your saved cooking videos — organised by dish, with filters, the creator's recipe/caption and an ingredient checklist for every recipe. Static site: no build step.
+A bold, bright recipe vault. **Anyone** can turn their own saved Instagram cooking videos into a searchable library — sorted by dish, with the creator's recipe/caption, an ingredient checklist and the video side by side. Static site: no build step, no server.
 
-**Collections:** Dishes (Rice, Soups & Stews, Chicken, Beef & Lamb, Seafood, Pasta & Noodles, Swallow & Yam, Beans & Porridge, Breakfast, Kids Meals …) · Kitchen Hacks · Pastries · Drinks.
+## How it works
+- The public site ships with a small set of **sample recipes** (`data/recipes.json`).
+- Visitors open **My vault** (`/vault/`), drop in their own Instagram "Saved" export (`saved_posts.html` + `saved_collections.html`), and choose which of their collections are food. Everything is parsed **in the browser**; files are never uploaded, and only the chosen collections are kept — in that browser's IndexedDB.
+- The vault page also lets people edit ingredients/method, add recipes, back up/restore and delete their vault.
+- There is **no authentication yet**. The vault shows a sign-in screen with "Continue as guest". Accounts (so a vault follows you between devices) would need a backend and are a future step.
 
-## Loading your Instagram saves
-Instagram has no API for saved posts, so the site is built from your own data download (no password sharing):
+## Getting your Instagram data
+Instagram → Settings → Accounts Center → Your information and permissions → **Download your information** → Some of your information → Your Instagram activity → **Saved**, **HTML** format.
 
-1. Instagram → Settings → Accounts Center → Your information and permissions → **Download your information** → Some of your information → Your Instagram activity → **Saved** (saved posts + saved collections), HTML or JSON.
-2. Rebuild the library:
-   ```bash
-   python3 tools/build_from_instagram.py saved_posts.html saved_collections.html
-   ```
-   Only the food/kitchen collections named in `COLLECTIONS` at the top of that script are imported; every other collection in your export is ignored and never written to the repo. Edit that mapping to add or rename collections.
-3. Commit `data/recipes.json` and push — Vercel redeploys. **Never commit the raw export files.**
+## Code map
+| Path | What |
+|---|---|
+| `index.html`, `js/app.js`, `css/styles.css` | Landing page + recipe browser |
+| `vault/` | My Vault portal (import wizard, manage, backup) |
+| `js/importer.js` | Export parser + recipe builder (runs in the browser) |
+| `js/rules.js` | Sorting rules — **generated**: `python3 tools/gen_rules_js.py` |
+| `js/store.js` | IndexedDB library storage |
+| `tools/build_from_instagram.py` | Command-line version of the importer (writes `data/recipes.json`) |
+| `tools/build_seed.py` | Regenerates the sample recipes |
+| `middleware.js` | Redirects the old `/admin` URL to `/vault/` |
 
-Each saved post gets a category (from your collection + keywords in its caption), the creator credit, the caption and — when the caption lists ingredients or a method — those as structured lists. Instagram doesn't export the video itself, so for the rest open the video and use **Add or fix ingredients** on the recipe page (saved in that browser).
-
-`tools/import_csv.py` imports recipes from a spreadsheet instead. (`tools/build_seed.py` is the old 64-recipe starter set and is no longer used.)
+**Never commit anyone's raw Instagram export or personal library to this public repo.**
 
 ## Run locally
 ```bash
