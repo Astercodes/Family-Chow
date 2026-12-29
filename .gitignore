@@ -4,3 +4,5 @@ node_modules
 *.html
 !index.html
 saved_*
+__pycache__/
+*.pyc

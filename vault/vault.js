@@ -129,11 +129,16 @@
     $('#eHead').textContent = isNew ? 'New recipe' : 'Edit recipe';
     f.title.value = r.title || ''; f.col.value = r.col || 'dishes'; f.cat.value = r.cat || '';
     f.src.value = r.src || ''; f.ing.value = (r.ing || []).join('\n'); f.steps.value = (r.steps || []).join('\n');
-    $('#eWatch').hidden = !r.src; if (r.src) $('#eWatch').href = r.src;
+    $('#ePreview').hidden = !r.src; $('#ePhone').classList.add('hidden'); $('#ePhone').innerHTML = '';
     $('#cap').hidden = !r.notes; $('#capText').textContent = r.notes || '';
     f.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     render();
   }
+  $('#ePreview').addEventListener('click', () => {
+    const src = current && current.src; if (!src) return;
+    const ph = $('#ePhone'); ph.classList.remove('hidden');
+    ph.innerHTML = `<iframe src="${esc(src.replace(/[?#].*$/, '').replace(/\/?$/, '/') + 'embed/')}" title="Video preview" allowfullscreen allow="autoplay; fullscreen; encrypted-media" sandbox="allow-scripts allow-same-origin allow-presentation" referrerpolicy="origin" scrolling="no"></iframe>`;
+  });
   const lines = s => s.split('\n').map(x => x.trim()).filter(Boolean);
   $('#rows').addEventListener('click', e => { const li = e.target.closest('li'); if (li) open(items.find(r => r.id === li.dataset.id), false); });
   $('#editor').addEventListener('submit', async e => {

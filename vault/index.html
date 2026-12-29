@@ -95,7 +95,8 @@
         </section>
         <form class="a-editor" id="editor" hidden>
           <div class="a-editor-head"><h2 id="eHead">Edit recipe</h2><button type="button" class="close dark" id="eClose" aria-label="Close editor">✕</button></div>
-          <a id="eWatch" class="btn btn-solid" target="_blank" rel="noopener" hidden>▶ Open the video</a>
+          <button type="button" id="ePreview" class="btn btn-solid" hidden>▶ Preview video here</button>
+          <div class="phone hidden" id="ePhone"></div>
           <label>Name<input name="title" required></label>
           <div class="two">
             <label>Collection<select name="col"><option value="dishes">Dishes</option><option value="hacks">Kitchen Hacks</option><option value="pastries">Pastries</option><option value="drinks">Drinks</option></select></label>

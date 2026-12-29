@@ -154,16 +154,13 @@
     $('#rHero').className = `sheet-hero art-${artOf(r)}`;
     const phone = $('#rPhone');
     $('#rVideoPane').hidden = !r.src; $('#rLayout').classList.toggle('no-video', !r.src);
-    if (r.src) $('#rSrc2').href = r.src;
     phone.innerHTML = r.src
-      ? `<iframe src="${esc(r.src.replace(/[?#].*$/, '').replace(/\/?$/, '/') + 'embed/')}" title="Video preview: ${esc(r.title)}" loading="lazy" allowfullscreen referrerpolicy="origin" scrolling="no"></iframe>`
+      ? `<iframe src="${esc(r.src.replace(/[?#].*$/, '').replace(/\/?$/, '/') + 'embed/')}" title="Video preview: ${esc(r.title)}" loading="lazy" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-presentation" referrerpolicy="origin" scrolling="no"></iframe>`
       : '';
     $('#rCrumb').textContent = `${COLS[r.col].label} · ${r.cat}`;
     $('#rTitle').textContent = r.title;
     $('#rMeta').innerHTML = [r.time && '⏱ ' + r.time, r.serves && '🍽 Serves ' + r.serves, r.cuisine && '🌍 ' + r.cuisine]
       .filter(Boolean).map(m => `<li>${esc(m)}</li>`).join('');
-    const src = $('#rSrc');
-    src.hidden = !r.src; if (r.src) src.href = r.src;
     $('#ingH').firstChild.textContent = r.col === 'hacks' ? 'What you need ' : 'Ingredients ';
     $('#ingCount').textContent = r.ing.length; $('#ingCount').hidden = !r.ing.length;
     $('#rCopy').hidden = !r.ing.length; $('#rTitle').classList.toggle('long', r.title.length > 42);
@@ -173,7 +170,7 @@
     $('#metH').hidden = !r.steps.length; $('#rSteps').hidden = !r.steps.length;
     const by = $('#rBy');
     by.hidden = !r.by && !r.u;
-    by.innerHTML = r.u ? `Recipe by <a href="https://www.instagram.com/${encodeURIComponent(r.u)}/" target="_blank" rel="noopener">${esc(r.by || '@' + r.u)}</a> <span>@${esc(r.u)}</span>` : `Recipe by ${esc(r.by)}`;
+    by.innerHTML = r.u ? `Recipe by <b>${esc(r.by || '@' + r.u)}</b> <span>@${esc(r.u)}</span>` : `Recipe by ${esc(r.by)}`;
     const notes = $('#rNotes');
     notes.hidden = !r.notes;
     $('#rNotesText').textContent = r.notes;
