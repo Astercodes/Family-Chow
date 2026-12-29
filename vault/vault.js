@@ -26,10 +26,9 @@
   /* ---------- library ---------- */
   async function load() {
     ({ items, isSample } = await FC.loadLibrary());
-    $('#sampleBanner').classList.toggle('hidden', !isSample);
     stats();
   }
-  const save = async () => { await FC.saveLibrary(items); isSample = false; $('#sampleBanner').classList.add('hidden'); stats(); };
+  const save = async () => { await FC.saveLibrary(items); isSample = false; stats(); };
 
   function stats() {
     const has = items.filter(r => (r.ing || []).length).length;
@@ -97,7 +96,7 @@
     items = merge ? [...items, ...added] : added;
     await save();
     posts = colls = null;
-    st.innerHTML = `✓ Imported <b>${added.length.toLocaleString()}</b> recipes. <a href="../#explore">Open my recipes ↗</a>`;
+    st.innerHTML = `✓ Imported <b>${added.length.toLocaleString()}</b> recipes. <a href="browse.html">Browse my recipes →</a>`;
     toast(`Imported ${added.length.toLocaleString()} recipes ✓`);
   });
 

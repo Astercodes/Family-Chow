@@ -263,7 +263,7 @@
   $('#q').addEventListener('input', e => {
     clearTimeout(qt); qt = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); state.shown = PAGE; renderChips(); renderGrid(); }, 150);
   });
-  $('#heroSearch').addEventListener('submit', e => {
+  $('#heroSearch')?.addEventListener('submit', e => {
     e.preventDefault(); state.q = $('#q').value.trim().toLowerCase(); state.col = 'all'; state.cat = 'All'; refresh();
     $('#explore').scrollIntoView({ behavior: 'smooth' });
   });
@@ -289,8 +289,9 @@
 
   /* ------------------------------------------------------------ boot */
   FC.loadLibrary().then(({ items, isSample }) => {
-    rebuild(items); renderQuick(); renderRibbon(); refresh(); countUp();
-    $('#sampleNote').classList.toggle('hidden', !isSample);
+    rebuild(items); refresh();
+    const empty = !items.length;
+    $('#emptyVault').classList.toggle('hidden', !empty); $('#explore').classList.toggle('hidden', empty);
     const m = location.hash.match(/^#\/r\/(.+)$/);
     if (m) openRecipe(decodeURIComponent(m[1]), true);
   }).catch(() => { $('#status').textContent = 'Could not load recipes. Please refresh.'; });

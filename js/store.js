@@ -24,9 +24,7 @@ window.FC = window.FC || {};
   FC.loadLibrary = async () => {
     let mine = null;
     try { mine = await FC.get('library'); } catch { /* private mode etc. */ }
-    if (Array.isArray(mine) && mine.length) return { items: mine, isSample: false };
-    const sample = await fetch(FC.base + 'data/recipes.json').then(r => r.json());
-    return { items: sample, isSample: true };
+    return { items: Array.isArray(mine) ? mine : [], isSample: false };
   };
   FC.saveLibrary = items => FC.set('library', items);
   FC.clearLibrary = () => FC.del('library');

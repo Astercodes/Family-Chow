@@ -13,19 +13,18 @@
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-<a class="skip" href="#explore">Skip to recipes</a>
+<a class="skip" href="#idea">Skip to content</a>
 
 <header class="nav" id="nav">
   <a class="logo" href="#top" aria-label="Family Chow home"><span class="logo-mark">🍲</span><span>FAMILY<b>CHOW</b></span></a>
-  <nav class="nav-links" aria-label="Collections">
-    <a href="#explore" data-jump="dishes">Dishes</a>
-    <a href="#explore" data-jump="pastries">Pastries</a>
-    <a href="#explore" data-jump="drinks">Drinks</a>
-    <a href="#explore" data-jump="hacks">Hacks</a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#idea">The idea</a>
+    <a href="#gets">What you get</a>
+    <a href="#how">How it works</a>
+    <a href="#who">Who it's for</a>
   </nav>
   <div class="nav-actions">
     <a class="btn btn-solid" href="vault/">My vault</a>
-    <button class="btn btn-ghost" id="favToggle" aria-pressed="false" title="Show favourites">♥ <span id="favCount">0</span></button>
   </div>
 </header>
 
@@ -44,44 +43,42 @@
       <span class="line"><span>kitchen.</span></span>
     </h1>
     <p class="hero-sub">Thousands of scrolled-past, screenshotted, saved-for-later videos — finally sorted by dish, with the full recipe and a proper ingredient list.</p>
-    <form class="hero-search" id="heroSearch" role="search">
-      <label class="sr" for="q">Search recipes or ingredients</label>
-      <input id="q" type="search" placeholder="Search a dish, or an ingredient you have…" autocomplete="off">
-      <button class="btn btn-solid" type="submit">Find chow →</button>
-    </form>
-    <ul class="quick" id="quick" aria-label="Quick filters"></ul>
+    <div class="hero-cta">
+      <a class="btn btn-solid btn-lg" href="vault/">Open my vault →</a>
+      <a class="btn btn-light btn-lg" href="#idea">See how it works</a>
+    </div>
   </section>
 
   <div class="ribbon" aria-hidden="true">
-    <div class="ribbon-track" id="ribbon"></div>
+    <div class="ribbon-track"><span>Rice</span><span>Soups &amp; Stews</span><span>Chicken</span><span>Seafood</span><span>Swallow &amp; Yam</span><span>Beans &amp; Porridge</span><span>Pasta &amp; Noodles</span><span>Breakfast</span><span>Cakes</span><span>Doughnuts</span><span>Smoothies</span><span>Cocktails</span><span>Kitchen Hacks</span><span>Kids Meals</span><span>Rice</span><span>Soups &amp; Stews</span><span>Chicken</span><span>Seafood</span><span>Swallow &amp; Yam</span><span>Beans &amp; Porridge</span><span>Pasta &amp; Noodles</span><span>Breakfast</span><span>Cakes</span><span>Doughnuts</span><span>Smoothies</span><span>Cocktails</span><span>Kitchen Hacks</span><span>Kids Meals</span></div>
   </div>
 
   <!-- COLLECTIONS -->
   <section class="collections" aria-label="Collections">
-    <button class="tile t-dishes" data-jump="dishes">
-      <span class="tile-num" data-count="dishes">0</span>
+    <a class="tile t-dishes" href="vault/">
+      <span class="tile-num">01</span>
       <span class="tile-name">Dishes</span>
       <span class="tile-desc">Rice, soups, grills, pasta, and everything for dinner.</span>
       <span class="tile-emoji">🍛</span><span class="tile-arrow">↗</span>
-    </button>
-    <button class="tile t-hacks" data-jump="hacks">
-      <span class="tile-num" data-count="hacks">0</span>
+    </a>
+    <a class="tile t-hacks" href="vault/">
+      <span class="tile-num">02</span>
       <span class="tile-name">Kitchen Hacks</span>
       <span class="tile-desc">Prep, storage, rescues and time-savers.</span>
       <span class="tile-emoji">🧄</span><span class="tile-arrow">↗</span>
-    </button>
-    <button class="tile t-pastries" data-jump="pastries">
-      <span class="tile-num" data-count="pastries">0</span>
+    </a>
+    <a class="tile t-pastries" href="vault/">
+      <span class="tile-num">03</span>
       <span class="tile-name">Pastries</span>
       <span class="tile-desc">Cakes, cookies, breads, pies and puff.</span>
       <span class="tile-emoji">🥐</span><span class="tile-arrow">↗</span>
-    </button>
-    <button class="tile t-drinks" data-jump="drinks">
-      <span class="tile-num" data-count="drinks">0</span>
+    </a>
+    <a class="tile t-drinks" href="vault/">
+      <span class="tile-num">04</span>
       <span class="tile-name">Drinks</span>
       <span class="tile-desc">Smoothies, cocktails, chai and cold brews.</span>
       <span class="tile-emoji">🍹</span><span class="tile-arrow">↗</span>
-    </button>
+    </a>
   </section>
 
   <!-- THE IDEA -->
@@ -98,7 +95,7 @@
   </section>
 
   <!-- WHAT YOU GET -->
-  <section class="gets" aria-labelledby="getsH">
+  <section class="gets" id="gets" aria-labelledby="getsH">
     <h2 id="getsH" class="rv">What you get</h2>
     <div class="gets-grid">
       <article class="get g1 rv"><span>🍛</span><h3>Sorted by dish</h3><p>Rice, soups and stews, chicken, seafood, swallow, beans, pasta, breakfast and more. Pick a dish and see everything you have saved for it, instead of scrolling a feed.</p></article>
@@ -111,7 +108,7 @@
   </section>
 
   <!-- HOW IT WORKS -->
-  <section class="how">
+  <section class="how" id="how">
     <h2 class="rv">From craving to cooking in three taps</h2>
     <ol class="how-steps">
       <li class="rv"><b>1</b><h3>Pick your craving</h3><p>Choose Dishes, Pastries, Drinks or Hacks, then narrow it with a filter such as Rice or Seafood. Or just search.</p></li>
@@ -121,7 +118,7 @@
   </section>
 
   <!-- WHO IT'S FOR -->
-  <section class="who">
+  <section class="who" id="who">
     <h2 class="rv">Made for anyone who loves to eat</h2>
     <div class="who-grid">
       <div class="rv"><span>🌙</span><h3>Busy weeknight cooks</h3><p>“What can I make with what is in the fridge?” Search an ingredient and have an answer in seconds.</p></div>
@@ -136,7 +133,7 @@
     <div class="mine-copy rv">
       <p class="eyebrow">Make it yours</p>
       <h2>Bring your own saves.</h2>
-      <p>The recipes above are samples. Family Chow is built so that <b>anyone</b> can turn their own saved Instagram videos into a vault like this one, in about five minutes.</p>
+      <p>Family Chow is built so that <b>anyone</b> can turn their own saved Instagram videos into a vault like this one, in about five minutes.</p>
       <ul>
         <li><b>1.</b> Download your “Saved” data from Instagram (HTML format).</li>
         <li><b>2.</b> Drop the two files into your vault and choose which collections are food.</li>
@@ -147,30 +144,9 @@
     </div>
   </section>
 
-  <!-- EXPLORER -->
-  <section class="explore" id="explore">
-    <div class="explore-head">
-      <h2>Find <em id="exploreWord">anything</em>.</h2>
-      <div class="controls">
-        <div class="tabs" id="tabs" role="tablist" aria-label="Collection"></div>
-        <label class="sr" for="sort">Sort</label>
-        <select id="sort">
-          <option value="az">A → Z</option>
-          <option value="quick">Quickest first</option>
-          <option value="new">Newest saved</option>
-        </select>
-      </div>
-    </div>
-    <div class="chips" id="chips" role="group" aria-label="Category filters"></div>
-    <p class="banner hidden" id="sampleNote">You are browsing <b>sample recipes</b>. <a href="vault/">Open your vault</a> to import your own Instagram saves.</p>
-    <p class="status" id="status" aria-live="polite"></p>
-    <div class="grid" id="grid"></div>
-    <div class="more"><button class="btn btn-solid btn-lg" id="moreBtn" hidden>Show more</button></div>
-  </section>
-
   <section class="cta">
     <h2>Now go<br>cook something.</h2>
-    <div class="cta-actions"><a class="btn btn-light btn-lg" href="#explore">Back to the recipes ↑</a></div>
+    <div class="cta-actions"><a class="btn btn-light btn-lg" href="vault/">Open my vault →</a></div>
   </section>
 </main>
 
@@ -180,47 +156,6 @@
   <a href="#top">Back to top ↑</a>
 </footer>
 
-<!-- RECIPE DRAWER -->
-<dialog id="recipe" class="sheet" aria-labelledby="rTitle">
-  <button class="close" data-close aria-label="Close recipe">✕</button>
-  <div class="sheet-layout" id="rLayout">
-  <aside class="video-pane" id="rVideoPane" aria-label="Video preview">
-    <div class="phone" id="rPhone"></div>
-    <p class="video-fallback">Plays right here. If the frame stays blank, the creator has not allowed their video to play outside Instagram.</p>
-  </aside>
-  <div class="sheet-main">
-  <div class="sheet-hero" id="rHero">
-    <p class="eyebrow" id="rCrumb"></p>
-    <h2 id="rTitle"></h2>
-    <p class="by" id="rBy" hidden></p>
-    <ul class="meta" id="rMeta"></ul>
-    <div class="sheet-actions">
-      <button class="btn btn-light" id="rFav">♡ Save</button>
-      <button class="btn btn-outline" id="rCopy">Copy ingredients</button>
-      <button class="btn btn-outline" onclick="window.print()">Print</button>
-    </div>
-  </div>
-  <div class="sheet-body">
-    <section class="ingredients" aria-labelledby="ingH">
-      <h3 id="ingH">Ingredients <span id="ingCount"></span></h3>
-      <ul id="rIng" class="ing-list"></ul>
-      <p class="hint">Tick things off as you gather them.</p>
-    </section>
-    <section class="method" aria-labelledby="metH">
-      <h3 id="metH">Method</h3>
-      <ol id="rSteps" class="steps"></ol>
-    </section>
-    <section class="caption" id="rNotes" hidden>
-      <h3>From the caption</h3>
-      <p id="rNotesText"></p>
-    </section>
-  </div>
-  </div>
-  </div>
-</dialog>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/store.js"></script>
-<script src="js/app.js"></script>
+<script src="js/landing.js"></script>
 </body>
 </html>
