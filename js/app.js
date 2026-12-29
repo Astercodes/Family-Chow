@@ -29,10 +29,11 @@
   const normalize = (r, i) => {
     const e = edits[r.id] || {};
     const ing = e.ing || r.ing || [], steps = e.steps || r.steps || [];
+    r = { ...r, title: e.title || r.title, cat: e.cat || r.cat, col: e.col || r.col };
     return {
       id: r.id || 'x' + i, title: r.title || 'Untitled', col: COLS[r.col] ? r.col : 'dishes',
       cat: r.cat || 'More', cuisine: r.cuisine || '', time: r.time || '', serves: r.serves || 0,
-      emoji: r.emoji || '', ing, steps, src: r.src || '', by: r.by || '', u: r.u || '', notes: r.notes || '', _i: i,
+      emoji: r.emoji || '', img: r.img || '', ing, steps, src: r.src || '', by: r.by || '', u: r.u || '', notes: r.notes || '', _i: i,
       _s: (r.title + ' ' + r.cat + ' ' + (r.cuisine || '') + ' ' + (r.by || '') + ' ' + ing.join(' ') + ' ' + (r.notes || '')).toLowerCase(),
     };
   };
@@ -67,6 +68,7 @@
     $('#tabs').innerHTML = tabs.map(([k, l]) =>
       `<button role="tab" data-col="${k}" aria-selected="${state.col === k}">${l}<small>${(counts[k] || 0).toLocaleString()}</small></button>`).join('');
     $$('[data-count]').forEach(el => el.dataset.target = counts[el.dataset.count] || 0);
+    $$('[data-total]').forEach(el => el.textContent = counts.all.toLocaleString());
   }
 
   function renderChips() {
@@ -83,7 +85,8 @@
     const meta = [r.time && '⏱ ' + esc(r.time), r.ing.length ? '🧺 ' + r.ing.length + ' ingredients' : (r.src ? '▶ Video recipe' : ''), r.by && 'by ' + esc(r.by)].filter(Boolean);
     return `<article class="card" style="animation-delay:${Math.min(i % PAGE, 12) * 35}ms">
       <div class="card-art art-${artOf(r)}" data-cat="${esc(r.cat)}">
-        <span class="card-emoji" aria-hidden="true">${emojiOf(r)}</span>
+        ${r.img ? `<img class="card-img" src="${esc(r.img)}" alt="" loading="lazy">` : ''}
+        ${r.src ? '<span class="play" aria-hidden="true">▶</span>' : ''}
         <span class="card-col">${esc(r.cat)}</span>
       </div>
       <div class="card-body"><h3>${esc(r.title)}</h3><div class="card-meta">${meta.map(m => `<span>${m}</span>`).join('')}</div></div>
@@ -150,7 +153,12 @@
     if (!r) return;
     state.current = r;
     $('#rHero').className = `sheet-hero art-${artOf(r)}`;
-    $('#rEmoji').textContent = emojiOf(r);
+    const phone = $('#rPhone');
+    $('#rVideoPane').hidden = !r.src; $('#rLayout').classList.toggle('no-video', !r.src);
+    if (r.src) $('#rSrc2').href = r.src;
+    phone.innerHTML = r.src
+      ? `<iframe src="${esc(r.src.replace(/[?#].*$/, '').replace(/\/?$/, '/') + 'embed/')}" title="Video preview: ${esc(r.title)}" loading="lazy" allowfullscreen referrerpolicy="origin" scrolling="no"></iframe>`
+      : '';
     $('#rCrumb').textContent = `${COLS[r.col].label} · ${r.cat}`;
     $('#rTitle').textContent = r.title;
     $('#rMeta').innerHTML = [r.time && '⏱ ' + r.time, r.serves && '🍽 Serves ' + r.serves, r.cuisine && '🌍 ' + r.cuisine]
@@ -161,7 +169,7 @@
     $('#ingCount').textContent = r.ing.length; $('#ingCount').hidden = !r.ing.length;
     $('#rCopy').hidden = !r.ing.length; $('#rTitle').classList.toggle('long', r.title.length > 42);
     $('#rIng').innerHTML = r.ing.map(i => `<li><label><input type="checkbox"><span>${esc(i)}</span></label></li>`).join('')
-      || `<li class="empty-note">The creator didn’t list ingredients in the caption — they’re shown in the video. ${r.src ? 'Watch it, then add them below.' : ''}</li>`;
+      || `<li class="empty-note">The creator didn’t list ingredients in the caption — they’re shown in the video. ${r.src ? 'Tap “Watch original video” above to see them.' : ''}</li>`;
     $('#rSteps').innerHTML = r.steps.map(s => `<li>${esc(s)}</li>`).join('');
     $('#metH').hidden = !r.steps.length; $('#rSteps').hidden = !r.steps.length;
     const by = $('#rBy');
@@ -170,8 +178,6 @@
     const notes = $('#rNotes');
     notes.hidden = !r.notes;
     $('#rNotesText').textContent = r.notes;
-    const w = $('#rWatch'); w.hidden = !r.src; if (r.src) w.href = r.src;
-    $('#editBox').hidden = true; $('#rEdit').hidden = false;
     syncFavBtn();
     sheet.scrollTop = 0;
     if (!sheet.open) sheet.showModal();
@@ -221,7 +227,7 @@
   });
   // click on the backdrop closes dialogs
   $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
-  sheet.addEventListener('close', () => { if (location.hash.startsWith('#/r/')) history.replaceState(null, '', location.pathname + location.search); });
+  sheet.addEventListener('close', () => { $('#rPhone').innerHTML = ''; if (location.hash.startsWith('#/r/')) history.replaceState(null, '', location.pathname + location.search); });
 
   $('#moreBtn').addEventListener('click', () => { state.shown += PAGE; renderGrid(true); });
   $('#sort').addEventListener('change', e => { state.sort = e.target.value; state.shown = PAGE; renderGrid(); });
@@ -244,64 +250,13 @@
     try { await navigator.clipboard.writeText(text); toast('Ingredients copied ✓'); } catch { toast('Copy not available here'); }
   });
 
-  /* add your own ingredients / method to any saved video */
-  $('#rEdit').addEventListener('click', () => {
-    const r = state.current;
-    $('#eIng').value = r.ing.join('\n'); $('#eSteps').value = r.steps.join('\n');
-    $('#editBox').hidden = false; $('#rEdit').hidden = true; $('#eIng').focus();
-  });
-  $('#eCancel').addEventListener('click', () => { $('#editBox').hidden = true; $('#rEdit').hidden = false; });
-  $('#eSave').addEventListener('click', () => {
-    const r = state.current, lines = s => s.split('\n').map(x => x.trim()).filter(Boolean);
-    edits[r.id] = { ing: lines($('#eIng').value), steps: lines($('#eSteps').value) };
-    store.set('fc_edits', edits);
-    const id = r.id; rebuild(state.base); renderGrid();
-    openRecipe(id, true); toast('Saved ✓');
-  });
-
-  /* add recipe + import/export */
-  const addDlg = $('#addDlg');
-  const openAdd = () => {
-    $('#catList').innerHTML = [...new Set(state.all.map(r => r.cat))].map(c => `<option value="${esc(c)}">`).join('');
-    addDlg.showModal();
-  };
-  $('#addBtn').addEventListener('click', openAdd);
-  $('#addBtn2').addEventListener('click', openAdd);
-  $('#addForm').addEventListener('submit', e => {
-    const f = Object.fromEntries(new FormData(e.target));
-    const lines = s => (s || '').split('\n').map(x => x.trim()).filter(Boolean);
-    user.push({ id: 'u' + Date.now(), title: f.title.trim(), col: f.col, cat: f.cat.trim(), cuisine: f.cuisine.trim(), time: f.time.trim(), src: f.src.trim(), ing: lines(f.ing), steps: lines(f.steps) });
-    if (!store.set('fc_user', user)) toast('Storage full — export your recipes soon');
-    else toast('Recipe saved ✓');
-    e.target.reset(); rebuild(state.base); renderRibbon(); refresh();
-  });
-  $('#exportBtn').addEventListener('click', () => {
-    if (!user.length) return toast('Nothing to export yet — add a recipe first');
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(user, null, 1)], { type: 'application/json' })), download: 'family-chow-recipes.json' });
-    a.click(); URL.revokeObjectURL(a.href);
-  });
-  $('#importFile').addEventListener('change', async e => {
-    const file = e.target.files[0]; if (!file) return;
-    try {
-      const data = JSON.parse(await file.text());
-      const arr = (Array.isArray(data) ? data : []).filter(r => r && r.title);
-      const have = new Set([...state.base, ...user].map(r => r.id));
-      let n = 0;
-      arr.forEach((r, i) => { if (!r.id || have.has(r.id)) r.id = 'u' + Date.now() + '_' + i; user.push(r); n++; });
-      if (!store.set('fc_user', user)) toast('Imported, but too big to keep after you close the tab');
-      else toast(`Imported ${n.toLocaleString()} recipes ✓`);
-      rebuild(state.base); renderRibbon(); refresh();
-    } catch { toast('That file is not valid recipe JSON'); }
-    e.target.value = '';
-  });
-
   /* nav hide-on-scroll + reveal */
   let lastY = 0;
   addEventListener('scroll', () => {
     const y = scrollY; $('#nav').classList.toggle('hide', y > lastY && y > 400); lastY = y;
   }, { passive: true });
   const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: .15 });
-  $$('.tile, .cta, .explore-head').forEach((el, i) => { el.classList.add('reveal'); el.style.transitionDelay = (i % 4) * 90 + 'ms'; io.observe(el); });
+  $$('.tile, .cta, .explore-head, .rv').forEach((el, i) => { el.classList.add('reveal'); el.style.transitionDelay = (i % 4) * 90 + 'ms'; io.observe(el); });
 
   addEventListener('hashchange', () => {
     const m = location.hash.match(/^#\/r\/(.+)$/);

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Family Chow — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+<header class="a-bar">
+  <a class="logo" href="../"><span class="logo-mark">🍲</span><span>FAMILY<b>CHOW</b> <em>admin</em></span></a>
+  <div class="a-actions">
+    <button class="btn btn-light" id="addNew">+ Add recipe</button>
+    <button class="btn btn-solid" id="exportAll">⬇ Download recipes.json</button>
+    <label class="btn btn-ghost">Import JSON<input type="file" id="importFile" accept="application/json" hidden></label>
+    <a class="btn btn-ghost" href="../">View site ↗</a>
+  </div>
+</header>
+
+<main class="a-main">
+  <section class="a-stats" id="stats"></section>
+  <p class="a-note">Changes are saved in <b>this browser</b>. To publish them to the live site, click <b>Download recipes.json</b>, replace <code>data/recipes.json</code> in the repo and push.</p>
+
+  <div class="a-layout">
+    <section class="a-list">
+      <div class="a-filters">
+        <input id="q" type="search" placeholder="Search saved videos…">
+        <select id="fcol"><option value="">All collections</option><option value="dishes">Dishes</option><option value="hacks">Kitchen Hacks</option><option value="pastries">Pastries</option><option value="drinks">Drinks</option></select>
+        <select id="fstate">
+          <option value="">Everything</option>
+          <option value="missing">Needs ingredients</option>
+          <option value="done">Has ingredients</option>
+          <option value="edited">Edited by me</option>
+        </select>
+      </div>
+      <p class="status" id="count"></p>
+      <ul id="rows" class="a-rows"></ul>
+      <div class="more"><button class="btn btn-solid" id="more" hidden>Show more</button></div>
+    </section>
+
+    <form class="a-editor" id="editor" hidden>
+      <div class="a-editor-head"><h2 id="eHead">Edit recipe</h2><button type="button" class="close dark" id="eClose" aria-label="Close editor">✕</button></div>
+      <a id="eWatch" class="btn btn-solid" target="_blank" rel="noopener" hidden>▶ Open the video</a>
+      <label>Name<input name="title" required></label>
+      <div class="two">
+        <label>Collection<select name="col"><option value="dishes">Dishes</option><option value="hacks">Kitchen Hacks</option><option value="pastries">Pastries</option><option value="drinks">Drinks</option></select></label>
+        <label>Category<input name="cat" list="cats" required><datalist id="cats"></datalist></label>
+      </div>
+      <label>Instagram link<input name="src" type="url" placeholder="https://www.instagram.com/reel/…"></label>
+      <label>Ingredients <small>(one per line)</small><textarea name="ing" rows="9"></textarea></label>
+      <label>Method <small>(one step per line)</small><textarea name="steps" rows="7"></textarea></label>
+      <details id="cap"><summary>Creator's caption</summary><p id="capText"></p></details>
+      <div class="two"><button class="btn btn-solid btn-lg" type="submit">Save</button><button class="btn btn-ghost" type="button" id="eReset">Undo my edits</button></div>
+    </form>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="admin.js"></script>
+</body>
+</html>

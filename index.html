@@ -25,7 +25,6 @@
   </nav>
   <div class="nav-actions">
     <button class="btn btn-ghost" id="favToggle" aria-pressed="false" title="Show favourites">♥ <span id="favCount">0</span></button>
-    <button class="btn btn-solid" id="addBtn">+ Add recipe</button>
   </div>
 </header>
 
@@ -84,6 +83,53 @@
     </button>
   </section>
 
+  <!-- THE IDEA -->
+  <section class="story" id="idea">
+    <div class="story-lead rv">
+      <p class="eyebrow dark">Why Family Chow</p>
+      <h2>Saving a recipe is easy.<br><em>Finding it again</em> is the hard part.</h2>
+    </div>
+    <div class="story-body rv">
+      <p>Every great dinner starts with a video you saved at midnight and never saw again. Thousands of them pile up: the jollof that looked perfect, the cake you swore you would bake, the one trick that finally fixes your rice.</p>
+      <p><b>Family Chow gives them a home.</b> <span data-total>Every</span> saved cooking video, sorted by dish, searchable by the ingredient already in your fridge, and one tap from the recipe, the ingredient list and the original video.</p>
+      <p>One kitchen. Everything you have ever wanted to cook, finally in one place.</p>
+    </div>
+  </section>
+
+  <!-- WHAT YOU GET -->
+  <section class="gets" aria-labelledby="getsH">
+    <h2 id="getsH" class="rv">What you get</h2>
+    <div class="gets-grid">
+      <article class="get g1 rv"><span>🍛</span><h3>Sorted by dish</h3><p>Rice, soups and stews, chicken, seafood, swallow, beans, pasta, breakfast and more. Pick a dish and see everything you have saved for it, instead of scrolling a feed.</p></article>
+      <article class="get g2 rv"><span>🔎</span><h3>Search by ingredient</h3><p>Type “crayfish”, “plantain” or “coconut milk” and find every recipe that mentions it. Search covers names, creators, captions and ingredient lists.</p></article>
+      <article class="get g3 rv"><span>🧺</span><h3>The recipe, laid out</h3><p>Where the creator shared it, you get a tick-off ingredient checklist beside a numbered method. Where they did not, you get their caption and a link straight to the video.</p></article>
+      <article class="get g4 rv"><span>▶️</span><h3>The original, always one tap away</h3><p>Every recipe links back to the creator’s video and credits them by name, so you can watch the technique and see the real thing.</p></article>
+      <article class="get g5 rv"><span>🥐</span><h3>Pastries, drinks and kitchen hacks</h3><p>Cakes, doughnuts and breads. Smoothies, zobo and cocktails. Storage tricks, cleaning fixes and prep shortcuts. Each has its own shelf and filters.</p></article>
+      <article class="get g6 rv"><span>♥</span><h3>Keep the keepers</h3><p>Heart your favourites, copy an ingredient list to your phone for the shop, or print a clean recipe card for the fridge.</p></article>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how">
+    <h2 class="rv">From craving to cooking in three taps</h2>
+    <ol class="how-steps">
+      <li class="rv"><b>1</b><h3>Pick your craving</h3><p>Choose Dishes, Pastries, Drinks or Hacks, then narrow it with a filter such as Rice or Seafood. Or just search.</p></li>
+      <li class="rv"><b>2</b><h3>Open the recipe</h3><p>See the ingredients and method side by side, who made it, and a button to watch the original video.</p></li>
+      <li class="rv"><b>3</b><h3>Cook it</h3><p>Tick off ingredients as you gather them, save it for next time, and go make dinner.</p></li>
+    </ol>
+  </section>
+
+  <!-- WHO IT'S FOR -->
+  <section class="who">
+    <h2 class="rv">Made for anyone who loves to eat</h2>
+    <div class="who-grid">
+      <div class="rv"><span>🌙</span><h3>Busy weeknight cooks</h3><p>“What can I make with what is in the fridge?” Search an ingredient and have an answer in seconds.</p></div>
+      <div class="rv"><span>🎂</span><h3>Weekend bakers</h3><p>Every cake, bread and pastry you have bookmarked, on one shelf and easy to compare.</p></div>
+      <div class="rv"><span>🥂</span><h3>Hosts and party planners</h3><p>Browse mains, small chops and drinks together when you are planning a table for a crowd.</p></div>
+      <div class="rv"><span>🌱</span><h3>New cooks</h3><p>Kitchen hacks and simple dishes to start with, and creators you can follow to learn from.</p></div>
+    </div>
+  </section>
+
   <!-- EXPLORER -->
   <section class="explore" id="explore">
     <div class="explore-head">
@@ -105,13 +151,8 @@
   </section>
 
   <section class="cta">
-    <h2>Got 5,000 more<br>waiting in Instagram?</h2>
-    <p>Add recipes one by one, or bulk-import your whole saved collection from a spreadsheet — it sorts itself by dish.</p>
-    <div class="cta-actions">
-      <button class="btn btn-light btn-lg" id="addBtn2">+ Add a recipe</button>
-      <label class="btn btn-outline btn-lg">Import JSON<input type="file" id="importFile" accept="application/json" hidden></label>
-      <button class="btn btn-outline btn-lg" id="exportBtn">Export my recipes</button>
-    </div>
+    <h2>Now go<br>cook something.</h2>
+    <div class="cta-actions"><a class="btn btn-light btn-lg" href="#explore">Back to the recipes ↑</a></div>
   </section>
 </main>
 
@@ -123,16 +164,21 @@
 
 <!-- RECIPE DRAWER -->
 <dialog id="recipe" class="sheet" aria-labelledby="rTitle">
+  <button class="close" data-close aria-label="Close recipe">✕</button>
+  <div class="sheet-layout" id="rLayout">
+  <aside class="video-pane" id="rVideoPane" aria-label="Video preview">
+    <div class="phone" id="rPhone"></div>
+    <a class="video-fallback" id="rSrc2" target="_blank" rel="noopener">Video not loading? Open it on Instagram ↗</a>
+  </aside>
+  <div class="sheet-main">
   <div class="sheet-hero" id="rHero">
-    <button class="close" data-close aria-label="Close recipe">✕</button>
-    <span class="sheet-emoji" id="rEmoji"></span>
     <p class="eyebrow" id="rCrumb"></p>
     <h2 id="rTitle"></h2>
     <p class="by" id="rBy" hidden></p>
     <ul class="meta" id="rMeta"></ul>
     <div class="sheet-actions">
       <button class="btn btn-light" id="rFav">♡ Save</button>
-      <a class="btn btn-outline" id="rSrc" target="_blank" rel="noopener" hidden>▶ Watch original video</a>
+      <a class="btn btn-outline" id="rSrc" target="_blank" rel="noopener" hidden>↗ Open on Instagram</a>
       <button class="btn btn-outline" id="rCopy">Copy ingredients</button>
       <button class="btn btn-outline" onclick="window.print()">Print</button>
     </div>
@@ -142,13 +188,6 @@
       <h3 id="ingH">Ingredients <span id="ingCount"></span></h3>
       <ul id="rIng" class="ing-list"></ul>
       <p class="hint">Tick things off as you gather them.</p>
-      <button class="btn btn-solid edit-btn" id="rEdit">✎ Add or fix ingredients</button>
-      <div id="editBox" class="edit-box" hidden>
-        <label>Ingredients <small>(one per line)</small><textarea id="eIng" rows="8"></textarea></label>
-        <label>Method <small>(one step per line)</small><textarea id="eSteps" rows="6"></textarea></label>
-        <div class="edit-actions"><button class="btn btn-solid" id="eSave">Save</button><button class="btn btn-ghost" id="eCancel">Cancel</button></div>
-        <p class="hint">Saved on this device only.</p>
-      </div>
     </section>
     <section class="method" aria-labelledby="metH">
       <h3 id="metH">Method</h3>
@@ -157,35 +196,10 @@
     <section class="caption" id="rNotes" hidden>
       <h3>From the caption</h3>
       <p id="rNotesText"></p>
-      <a class="btn btn-solid btn-lg" id="rWatch" target="_blank" rel="noopener">▶ Watch the full video</a>
     </section>
   </div>
-</dialog>
-
-<!-- ADD RECIPE -->
-<dialog id="addDlg" class="modal" aria-labelledby="addH">
-  <form id="addForm" method="dialog">
-    <div class="modal-head">
-      <h2 id="addH">Add a recipe</h2>
-      <button type="button" class="close dark" data-close aria-label="Close">✕</button>
-    </div>
-    <div class="form-grid">
-      <label class="wide">Recipe name<input name="title" required placeholder="e.g. Grandma's pepper soup"></label>
-      <label>Collection
-        <select name="col">
-          <option value="dishes">Dishes</option><option value="hacks">Kitchen Hacks</option>
-          <option value="pastries">Pastries</option><option value="drinks">Drinks</option>
-        </select>
-      </label>
-      <label>Category<input name="cat" list="catList" placeholder="Rice, Cakes, Cocktails…" required><datalist id="catList"></datalist></label>
-      <label>Cuisine<input name="cuisine" placeholder="Nigerian, Italian…"></label>
-      <label>Time<input name="time" placeholder="45 min"></label>
-      <label class="wide">Instagram link<input name="src" type="url" placeholder="https://www.instagram.com/reel/…"></label>
-      <label class="wide">Ingredients <small>(one per line)</small><textarea name="ing" rows="6" required></textarea></label>
-      <label class="wide">Method <small>(one step per line)</small><textarea name="steps" rows="6"></textarea></label>
-    </div>
-    <div class="modal-foot"><button class="btn btn-solid btn-lg" type="submit">Save recipe</button></div>
-  </form>
+  </div>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
