@@ -339,3 +339,18 @@ body.browse .explore{padding-top:130px;min-height:100svh}
 .empty-vault span{font-size:5rem}
 .empty-vault h1{font-family:var(--font-d);font-weight:800;font-size:clamp(2.4rem,7vw,5rem);line-height:.9;letter-spacing:-.04em;text-transform:uppercase}
 .empty-vault p{max-width:46ch;font-weight:500;font-size:1.15rem}
+
+/* ---- recipe writer (type while the video plays) ---- */
+.writer{padding:26px 30px 40px;display:grid;gap:20px;background:var(--cream)}
+.writer[hidden]{display:none}
+.writer-tip{background:var(--ice);color:var(--royal);font-weight:600;border-radius:16px;padding:12px 16px}
+.w-field{display:grid;gap:8px;font-weight:700}
+.w-field small{font-weight:500;opacity:.65;margin-left:6px}
+.writer textarea,.writer input{width:100%;padding:12px 14px;border-radius:16px;border:2px solid var(--royal);background:#fff;font:500 1rem/1.5 inherit;resize:vertical}
+.writer textarea:focus,.writer input:focus{outline:3px solid var(--sky);outline-offset:1px}
+.w-steps{list-style:none;counter-reset:w;display:grid;gap:10px}
+.w-steps li{counter-increment:w;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start}
+.w-steps li::before{content:counter(w);display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--crimson);color:#fff;font-weight:800;margin-top:6px}
+.w-del{border:0;background:transparent;font-size:1.1rem;padding:10px;cursor:pointer;color:var(--maroon)}
+.w-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.w-actions{display:flex;gap:12px;flex-wrap:wrap}

@@ -179,6 +179,7 @@
     const r = state.all.find(x => x.id === id);
     if (!r) return;
     state.current = r;
+    setWriter(false);
     $('#rHero').className = `sheet-hero art-${artOf(r)}`;
     const phone = $('#rPhone');
     $('#rVideoPane').hidden = !r.src; $('#rLayout').classList.toggle('no-video', !r.src);
@@ -193,7 +194,8 @@
     $('#ingCount').textContent = r.ing.length; $('#ingCount').hidden = !r.ing.length;
     $('#rCopy').hidden = !r.ing.length; $('#rTitle').classList.toggle('long', r.title.length > 42);
     $('#rIng').innerHTML = r.ing.map(i => `<li><label><input type="checkbox"><span>${esc(i)}</span></label></li>`).join('')
-      || `<li class="empty-note">The creator didn’t list ingredients in the caption — they’re shown in the video. ${r.src ? 'Tap “Watch original video” above to see them.' : ''}</li>`;
+      || `<li class="empty-note">This one has no ingredient list yet. ${r.src ? 'Play the video beside this and tap “Write the recipe” to add them as you watch.' : 'Tap “Write the recipe” to add them.'}</li>`;
+    $('#rEdit').dataset.label = r.ing.length || r.steps.length ? '✏ Edit recipe' : '✏ Write the recipe'; $('#rEdit').textContent = $('#rEdit').dataset.label;
     $('#rSteps').innerHTML = r.steps.map(s => `<li>${esc(s)}</li>`).join('');
     $('#metH').hidden = !r.steps.length; $('#rSteps').hidden = !r.steps.length;
     const by = $('#rBy');
@@ -207,6 +209,48 @@
     if (!sheet.open) sheet.showModal();
     if (!fromHash) history.replaceState(null, '', '#/r/' + encodeURIComponent(id));
   }
+  /* ---- write the recipe while the video plays alongside ---- */
+  const writer = { open: false };
+  function stepRow(text = '') {
+    const li = document.createElement('li');
+    li.innerHTML = '<textarea rows="2" placeholder="Describe this step…"></textarea><button type="button" class="w-del" aria-label="Remove step">✕</button>';
+    li.querySelector('textarea').value = text;
+    return li;
+  }
+  function setWriter(on) {
+    writer.open = on;
+    $('#rWriter').hidden = !on; $('#rBody').hidden = on;
+    $('#rEdit').textContent = on ? '← Back to recipe' : ($('#rEdit').dataset.label || '✏ Write the recipe');
+    if (on) {
+      const r = state.current;
+      $('#wIng').value = r.ing.join('\n');
+      const ol = $('#wSteps'); ol.innerHTML = '';
+      (r.steps.length ? r.steps : ['']).forEach(s => ol.appendChild(stepRow(s)));
+      $('#wTime').value = r.time || ''; $('#wServes').value = r.serves || '';
+      $('#wIng').focus({ preventScroll: true });
+    }
+  }
+  async function saveWriter(e) {
+    e.preventDefault();
+    const r = state.current, item = state.base.find(x => x.id === r.id); if (!item) return;
+    item.ing = $('#wIng').value.split('\n').map(s => s.trim()).filter(Boolean);
+    item.steps = $$('#wSteps textarea').map(t => t.value.trim()).filter(Boolean);
+    item.time = $('#wTime').value.trim(); item.serves = +$('#wServes').value || 0;
+    try { await FC.saveLibrary(state.base); } catch { return toast('Could not save in this browser'); }
+    const id = r.id; rebuild(state.base); refresh(); openRecipe(id, true); toast('Recipe saved ✓');
+  }
+  $('#rEdit').addEventListener('click', () => setWriter(!writer.open));
+  $('#wCancel').addEventListener('click', () => setWriter(false));
+  $('#wAdd').addEventListener('click', () => { const li = stepRow(); $('#wSteps').appendChild(li); li.querySelector('textarea').focus(); });
+  $('#wSteps').addEventListener('click', e => {
+    const b = e.target.closest('.w-del'); if (!b) return;
+    const ol = $('#wSteps'); b.parentElement.remove(); if (!ol.children.length) ol.appendChild(stepRow());
+  });
+  $('#wSteps').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('#wAdd').click(); }
+  });
+  $('#rWriter').addEventListener('submit', saveWriter);
+
   const syncFavBtn = () => {
     const r = state.current; if (!r) return;
     $('#rFav').textContent = favs.has(r.id) ? '♥ Saved' : '♡ Save';

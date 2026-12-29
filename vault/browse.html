@@ -63,11 +63,25 @@
     <ul class="meta" id="rMeta"></ul>
     <div class="sheet-actions">
       <button class="btn btn-light" id="rFav">♡ Save</button>
+      <button class="btn btn-solid" id="rEdit">✏ Write the recipe</button>
       <button class="btn btn-outline" id="rCopy">Copy ingredients</button>
       <button class="btn btn-outline" onclick="window.print()">Print</button>
     </div>
   </div>
-  <div class="sheet-body">
+  <form class="writer" id="rWriter" hidden>
+    <p class="writer-tip">▶ Play the video on the left, pause it, and type as you go.</p>
+    <label class="w-field"><span>Ingredients <small>one per line, with amounts</small></span>
+      <textarea id="wIng" rows="9" placeholder="2 cups long-grain rice&#10;1 tin tomato paste&#10;3 scotch bonnets"></textarea></label>
+    <div class="w-field"><span>Method <small>one step at a time</small></span>
+      <ol id="wSteps" class="w-steps"></ol>
+      <button type="button" class="btn btn-ghost" id="wAdd">+ Add step</button></div>
+    <div class="w-two">
+      <label class="w-field"><span>Time</span><input id="wTime" placeholder="e.g. 45 min"></label>
+      <label class="w-field"><span>Serves</span><input id="wServes" type="number" min="1" placeholder="4"></label>
+    </div>
+    <div class="w-actions"><button class="btn btn-solid btn-lg" type="submit">Save recipe</button><button class="btn btn-ghost" type="button" id="wCancel">Cancel</button></div>
+  </form>
+  <div class="sheet-body" id="rBody">
     <section class="ingredients" aria-labelledby="ingH">
       <h3 id="ingH">Ingredients <span id="ingCount"></span></h3>
       <ul id="rIng" class="ing-list"></ul>
