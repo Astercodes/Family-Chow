@@ -83,7 +83,7 @@
   function cardHTML(r, i) {
     const meta = [r.time && '⏱ ' + esc(r.time), r.ing.length ? '🧺 ' + r.ing.length + ' ingredients' : (r.src ? '▶ Video recipe' : ''), r.by && 'by ' + esc(r.by)].filter(Boolean);
     return `<article class="card" style="animation-delay:${Math.min(i % PAGE, 12) * 35}ms">
-      <div class="card-art art-${artOf(r)}" data-cat="${esc(r.cat)}">
+      <div class="card-art art-${artOf(r)}" data-cat="${esc(r.cat)}"${r.src && !r.img ? ` data-embed="${esc(r.src.replace(/[?#].*$/, '').replace(/\/?$/, '/') + 'embed/')}"` : ''}>
         ${r.img ? `<img class="card-img" src="${esc(r.img)}" alt="" loading="lazy">` : ''}
         ${r.src ? '<span class="play" aria-hidden="true">▶</span>' : ''}
         <span class="card-col">${esc(r.cat)}</span>
@@ -93,6 +93,33 @@
       <button class="heart ${favs.has(r.id) ? 'on' : ''}" data-fav="${esc(r.id)}" aria-pressed="${favs.has(r.id)}" aria-label="Save ${esc(r.title)}">${favs.has(r.id) ? '♥' : '♡'}</button>
     </article>`;
   }
+
+  /* Real previews: load each video's cover frame into its card as it scrolls into view (a few at a time). */
+  const thumbQueue = []; let thumbLoading = 0;
+  const thumbIO = new IntersectionObserver(es => es.forEach(en => {
+    if (en.isIntersecting) { thumbIO.unobserve(en.target); thumbQueue.push(en.target); pumpThumbs(); }
+  }), { rootMargin: '300px' });
+  function pumpThumbs() {
+    while (thumbLoading < 4 && thumbQueue.length) mountThumb(thumbQueue.shift());
+  }
+  function mountThumb(el) {
+    if (!el.isConnected) return;
+    thumbLoading++;
+    let done = false;
+    const finish = () => { if (done) return; done = true; thumbLoading--; pumpThumbs(); };
+    const s = Math.max(.5, el.clientWidth / 326);
+    const f = document.createElement('iframe');
+    f.className = 'thumb';
+    f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.setAttribute('scrolling', 'no');
+    f.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+    f.setAttribute('referrerpolicy', 'origin');
+    f.style.cssText = `width:326px;height:${Math.ceil(el.clientHeight / s + 80)}px;top:${-58 * s}px;transform:scale(${s})`;
+    f.addEventListener('load', () => { f.classList.add('on'); el.classList.add('has-thumb'); finish(); });
+    f.src = el.dataset.embed;
+    el.appendChild(f);
+    setTimeout(finish, 7000);
+  }
+  const watchThumbs = () => $$('.card-art[data-embed]:not([data-w])').forEach(el => { el.dataset.w = 1; thumbIO.observe(el); });
 
   function renderGrid(append = false) {
     const list = sorted(state.all.filter(matches));
@@ -106,6 +133,7 @@
     } else {
       grid.innerHTML = slice.map(cardHTML).join('');
     }
+    watchThumbs();
     const label = state.col === 'all' ? 'recipes' : COLS[state.col].label.toLowerCase();
     $('#status').textContent = `${list.length.toLocaleString()} ${label}${state.q ? ` matching “${state.q}”` : ''}${state.cat !== 'All' ? ` · ${state.cat}` : ''}${state.favOnly ? ' · favourites' : ''}`;
     const more = $('#moreBtn');
