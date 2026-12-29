@@ -6,3 +6,4 @@ node_modules
 saved_*
 __pycache__/
 *.pyc
+!vault/browse.html

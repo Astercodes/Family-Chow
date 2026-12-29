@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>My Recipes — Family Chow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body class="browse">
+<a class="skip" href="#explore">Skip to recipes</a>
+<header class="nav" id="nav">
+  <a class="logo" href="../" aria-label="Family Chow home"><span class="logo-mark">🍲</span><span>FAMILY<b>CHOW</b></span></a>
+  <div class="nav-actions">
+    <button class="btn btn-ghost" id="favToggle" aria-pressed="false" title="Show favourites">♥ <span id="favCount">0</span></button>
+    <a class="btn btn-solid" href="./">My vault</a>
+  </div>
+</header>
+<main>
+  <div class="empty-vault hidden" id="emptyVault">
+    <span>🫙</span>
+    <h1>Your vault is empty</h1>
+    <p>Import your saved Instagram videos and they will appear here, sorted by dish.</p>
+    <a class="btn btn-solid btn-lg" href="./">Import my saves →</a>
+  </div>
+  <section class="explore" id="explore">
+    <div class="explore-head">
+      <h2>Find <em id="exploreWord">anything</em>.</h2>
+      <div class="controls">
+        <input id="q" class="search-big" type="search" placeholder="Search a dish or ingredient…" autocomplete="off" aria-label="Search recipes or ingredients">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Collection"></div>
+        <label class="sr" for="sort">Sort</label>
+        <select id="sort">
+          <option value="az">A → Z</option>
+          <option value="quick">Quickest first</option>
+          <option value="new">Newest saved</option>
+        </select>
+      </div>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Category filters"></div>
+    <p class="banner hidden" id="sampleNote">You are browsing <b>sample recipes</b>. <a href="vault/">Open your vault</a> to import your own Instagram saves.</p>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+    <div class="more"><button class="btn btn-solid btn-lg" id="moreBtn" hidden>Show more</button></div>
+  </section>
+</main>
+
+<dialog id="recipe" class="sheet" aria-labelledby="rTitle">
+  <button class="close" data-close aria-label="Close recipe">✕</button>
+  <div class="sheet-layout" id="rLayout">
+  <aside class="video-pane" id="rVideoPane" aria-label="Video preview">
+    <div class="phone" id="rPhone"></div>
+    <p class="video-fallback">Plays right here. If the frame stays blank, the creator has not allowed their video to play outside Instagram.</p>
+  </aside>
+  <div class="sheet-main">
+  <div class="sheet-hero" id="rHero">
+    <p class="eyebrow" id="rCrumb"></p>
+    <h2 id="rTitle"></h2>
+    <p class="by" id="rBy" hidden></p>
+    <ul class="meta" id="rMeta"></ul>
+    <div class="sheet-actions">
+      <button class="btn btn-light" id="rFav">♡ Save</button>
+      <button class="btn btn-outline" id="rCopy">Copy ingredients</button>
+      <button class="btn btn-outline" onclick="window.print()">Print</button>
+    </div>
+  </div>
+  <div class="sheet-body">
+    <section class="ingredients" aria-labelledby="ingH">
+      <h3 id="ingH">Ingredients <span id="ingCount"></span></h3>
+      <ul id="rIng" class="ing-list"></ul>
+      <p class="hint">Tick things off as you gather them.</p>
+    </section>
+    <section class="method" aria-labelledby="metH">
+      <h3 id="metH">Method</h3>
+      <ol id="rSteps" class="steps"></ol>
+    </section>
+    <section class="caption" id="rNotes" hidden>
+      <h3>From the caption</h3>
+      <p id="rNotesText"></p>
+    </section>
+  </div>
+  </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../js/store.js"></script>
+<script src="../js/app.js"></script>
+</body>
+</html>
